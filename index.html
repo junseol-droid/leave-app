@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#4f46e5" />
 
-  <!-- 아이폰 홈 화면 아이콘 & 전체화면(주소창 숨김) 설정 -->
+  <!-- 아이폰 홈 화면 아이콘 & 전체화면 설정 -->
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -33,6 +33,35 @@
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      var STORAGE_KEY = 'YUCHEONG_LEAVE_AUTH_V1';
+
+      window.addEventListener('message', function (e) {
+        if (!e.origin || (!e.origin.endsWith('.googleusercontent.com') && e.origin !== 'https://script.google.com')) {
+          return;
+        }
+        var msg = e.data;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'LEAVE_APP_LOAD_AUTH') {
+          var saved = null;
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) saved = JSON.parse(raw);
+          } catch (err) {}
+          if (e.source) {
+            e.source.postMessage({ type: 'LEAVE_APP_AUTH_DATA', data: saved }, e.origin);
+          }
+        } else if (msg.type === 'LEAVE_APP_SAVE_AUTH') {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(msg.data || {}));
+          } catch (err) {}
+        }
+      });
+    })();
+  </script>
+
   <iframe
     src="https://script.google.com/macros/s/AKfycbyvVq8czpcO8BC6FvqZgnGW-qSc405MHNGz7TxAcc0VuEQ-_TLcNzIHxAO0DSiGVqQm/exec"
     allow="fullscreen"
